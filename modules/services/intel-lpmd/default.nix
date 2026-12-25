@@ -15,14 +15,16 @@ in
     package = lib.mkOption {
       type = lib.types.package;
       default = pkgs.intel-lpmd.overrideAttrs (old: {
-        patches = (old.patches or [ ]) ++ [
-          # sd-bus is only needed with systemd as the init system
-          ./patches/without-libsystemd.patch
+        patches =
+          (old.patches or [ ])
+          ++ [
+            # sd-bus is only needed with systemd as the init system
+            ./patches/without-libsystemd.patch
 
-          # fall back to AUTO when there is a bus, but no power-profiles-daemon on it
-          ./patches/ppd-auto.patch
-        ]
-        ++ lib.optional (!cfg.upower.enable) ./patches/no-upower.patch;
+            # fall back to AUTO when there is a bus, but no power-profiles-daemon on it
+            ./patches/ppd-auto.patch
+          ]
+          ++ lib.optional (!cfg.upower.enable) ./patches/no-upower.patch;
 
         buildInputs = lib.subtractLists (
           [ pkgs.systemdLibs ] ++ lib.optional (!cfg.upower.enable) pkgs.upower
